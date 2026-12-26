@@ -1,0 +1,23 @@
+{
+  "id": "./",
+  "name": "灯屿 · 节日互动夜景",
+  "short_name": "灯屿",
+  "description": "在梅雪、圣诞树、灯会和极光之间切换，写祝福、放天灯、听音乐。",
+  "lang": "zh-CN",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#07132d",
+  "theme_color": "#08112a",
+  "icons": [
+    {"src":"art/icon-192.png","sizes":"192x192","type":"image/png","purpose":"any"},
+    {"src":"art/icon-512.png","sizes":"512x512","type":"image/png","purpose":"any maskable"}
+  ],
+  "shortcuts": [
+    {"name":"梅雪迎春","url":"./#plum"},
+    {"name":"圣诞小镇","url":"./#christmas"},
+    {"name":"上元灯会","url":"./#river"},
+    {"name":"极光跨年","url":"./#aurora"}
+  ]
+}

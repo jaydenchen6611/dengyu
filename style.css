@@ -281,7 +281,7 @@ body[data-scene=christmas] .actions #fortune{background-color:rgba(120,26,33,.92
  body[data-scene=christmas] .snowcrest{height:20px}
  body[data-scene=christmas] .heading{margin:5px 0 4px}
  body[data-scene=christmas] .time{margin-top:1vh;gap:4px}
- body[data-scene=christmas] #greet{font-size:14px;min-height:35px}
+ body[data-scene=christmas] #greet{font-size:14px;min-height:44px}
  .holidayScript{font-size:min(6.4vw,11.6vh)}
 }
 @media(max-aspect-ratio:1.15999/1){

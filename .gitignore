@@ -1,0 +1,10 @@
+.DS_Store
+node_modules/
+__pycache__/
+*.pyc
+.env*
+成品/
+素材/
+临时文件/
+test-results/
+playwright-report/

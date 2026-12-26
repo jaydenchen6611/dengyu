@@ -111,7 +111,7 @@ window.createOrbit=function({prefs,scenes,field,exit,help,toast}){
 
   function position(){
     const gap=Math.max(9,Math.min(18,innerHeight*.018));
-    const bottom=innerHeight-footer.getBoundingClientRect().top+gap;
+    const bottom=$('#view').getBoundingClientRect().bottom-footer.getBoundingClientRect().top+gap;
     dock.style.setProperty('--above-controls',Math.ceil(bottom)+'px');
     // Fit transient photos into free space. Never reflow the greeting or the video.
     const portrait=innerWidth/innerHeight<1.16;
@@ -124,7 +124,7 @@ window.createOrbit=function({prefs,scenes,field,exit,help,toast}){
     const wide=right-left,high=edge-top;
     const cx=(left+right)/2,cy=(top+edge)/2;
     const caption=innerHeight<=660?33:Math.max(42,innerHeight*.074);
-    const width=Math.max(128,Math.min(wide*.97,(high-caption)*1.71,innerHeight*.81));
+    const width=Math.max(98,Math.min(wide*.97,(high-caption)*1.62,innerHeight*.81));
     Object.assign(card.style,{left:cx+'px',top:cy+'px',width:width+'px'});
     world.fit(cx,cy,wide,high);
   }

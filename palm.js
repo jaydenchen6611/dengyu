@@ -98,12 +98,12 @@
   }
   function reason(error,stage){
     if(stage==='model')return '识别组件未能载入。请检查网络和浏览器的图形支持，也可以选择触控体验。';
-    if(stage==='frames')return '摄像头画面中断或当前浏览器无法处理画面。请确认已挂 P 挡后重试。';
+    if(stage==='frames')return '摄像头画面中断或当前浏览器无法处理画面。请关闭其他相机应用后重试。';
     switch(error.name){
-      case 'NotAllowedError':case 'SecurityError':return '摄像头未获授权。请在驻车时检查浏览器的网站权限，也可以选择触控体验。';
-      case 'NotFoundError':case 'OverconstrainedError':return '网页没有找到可用摄像头。请确认车机支持网页调用车内摄像头。';
-      case 'NotReadableError':case 'AbortError':return '摄像头可能正被占用。请停好车、结束视频通话后再试。';
-      default:return '无法打开摄像头，请检查驻车状态、设备和浏览器权限。';
+      case 'NotAllowedError':case 'SecurityError':return '摄像头未获授权。请检查浏览器的网站权限，也可以选择触控体验。';
+      case 'NotFoundError':case 'OverconstrainedError':return '网页没有找到可用摄像头。可改用触控体验。';
+      case 'NotReadableError':case 'AbortError':return '摄像头可能正被占用。请关闭占用相机的应用后重试。';
+      default:return '无法打开摄像头，请检查设备和浏览器权限。';
     }
   }
   function release(stream){if(stream)stream.getTracks().forEach(track=>track.stop());}
@@ -138,7 +138,7 @@
         stage='frames';
         const track=stream.getVideoTracks()[0];
         if(!track||track.readyState==='ended')throw new Error('track');
-        track.addEventListener('ended',()=>fail('摄像头已停止。请确认已驻车，再重新开启。'));
+        track.addEventListener('ended',()=>fail('摄像头已停止。需要时请重新开启。'));
         s.video=video;
         video.playsInline=true;video.muted=true;video.srcObject=stream;
         // Mount the mirror before playback, including on engines that suspend hidden video.

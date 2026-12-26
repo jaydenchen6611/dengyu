@@ -5,11 +5,57 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' blob: 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; media-src 'self' blob: data:; connect-src 'self' blob: data:; worker-src 'self' blob:; base-uri 'none'; object-src 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#08112a">
-<meta name="description" content="灯屿，停好车后的一片冬夜。赏梅、点亮圣诞树、逛灯会、看极光，听每一景自己的四首配乐。">
-<title>灯屿 · 2027 新春夜景</title>
+<title>灯屿｜2027 春节倒计时、互动圣诞树与节日夜景</title>
+<meta name="description" content="在灯屿放烟花、点亮互动圣诞树、逛元宵灯会，或在极光下跨年。四个节日场景和 16 首配乐，支持手机触控与摄像头手势。iPhone、安卓和驻车后的车机浏览器都能打开，无需登录。">
+<!-- web-only -->
+<meta name="robots" content="index,follow,max-image-preview:large">
+<link rel="canonical" href="https://jaydenchen6611.github.io/dengyu/">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" sizes="180x180" href="art/touch-180.png">
+<link rel="icon" type="image/png" sizes="192x192" href="art/icon-192.png">
+<meta name="apple-mobile-web-app-title" content="灯屿">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="灯屿">
+<meta property="og:title" content="灯屿｜2027 春节倒计时、互动圣诞树与节日夜景">
+<meta property="og:description" content="看梅枝上的灯笼亮起，放一盏写着心愿的天灯。四个夜景，16 首配乐，打开浏览器就能玩。">
+<meta property="og:url" content="https://jaydenchen6611.github.io/dengyu/">
+<meta property="og:image" content="https://jaydenchen6611.github.io/dengyu/art/share.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="灯屿梅雪迎春，雪山下的红梅与灯笼倒映在湖面上">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="灯屿 · 四个可以亲手点亮的节日夜景">
+<meta name="twitter:description" content="手机和车机浏览器里的春节倒计时、互动圣诞树、元宵灯会与极光跨年。">
+<meta name="twitter:image" content="https://jaydenchen6611.github.io/dengyu/art/share.jpg">
+<script type="application/ld+json">
+{
+  "@context":"https://schema.org",
+  "@type":"WebApplication",
+  "name":"灯屿",
+  "alternateName":"Dengyu",
+  "inLanguage":"zh-CN",
+  "url":"https://jaydenchen6611.github.io/dengyu/",
+  "description":"可用触屏或隔空手势控制的节日互动夜景，包含春节、圣诞、元宵和跨年主题、倒计时与 16 首背景音乐。",
+  "image":"https://jaydenchen6611.github.io/dengyu/art/share.jpg",
+  "applicationCategory":"EntertainmentApplication",
+  "operatingSystem":"iOS, Android, Windows, macOS, Linux",
+  "isAccessibleForFree":true,
+  "offers":{"@type":"Offer","price":"0","priceCurrency":"CNY"},
+  "featureList":["节日倒计时","触屏互动","本机手势识别","主题音乐"],
+  "softwareHelp":"https://jaydenchen6611.github.io/dengyu/guide.html",
+  "license":"https://github.com/jaydenchen6611/dengyu/blob/main/LICENSE"
+}
+</script>
+<!-- /web-only -->
 <link rel="icon" href="icon.svg">
 <link rel="preload" href="art/plates/plum.webp" as="image">
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="mobile.css">
+<script defer src="viewport.js"></script>
 <script defer src="scene.js"></script>
 <script defer src="palm.js"></script>
 <script defer src="sculpt.js"></script>
@@ -20,6 +66,9 @@
 <script defer src="app.js"></script>
 </head>
 <body data-scene="plum">
+<!-- web-only -->
+<noscript><p class="nojs">灯屿需要开启 JavaScript 才能播放夜景。<a href="guide.html">先看四景玩法与手机使用指南</a></p></noscript>
+<!-- /web-only -->
 <svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" style="display:none">
  <defs>
   <symbol id="down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
@@ -74,7 +123,7 @@
  <div id="shades" class="controls" aria-hidden="true"></div>
  <header>
   <div class="identity controls"><img src="icon.svg" alt=""><svg class="winterLogo" aria-hidden="true"><use href="#fir"/></svg><strong>灯屿</strong><i></i><button id="scenes" data-panel="skin" aria-haspopup="dialog" title="切换场景"><span>梅雪迎春</span><svg class="sm"><use href="#down"/></svg></button></div>
-  <button id="handControl" class="controls" aria-pressed="false" aria-controls="orbit" title="开启摄像头，使用隔空手势"><svg aria-hidden="true"><use href="#palmIcon"/></svg>隔空手势</button>
+  <button id="handControl" aria-label="隔空手势" class="controls" aria-pressed="false" aria-controls="orbit" title="开启摄像头，使用隔空手势"><svg aria-hidden="true"><use href="#palmIcon"/></svg>隔空手势</button>
   <nav class="controls" aria-label="显示控制">
    <button id="hide" class="circle" title="收起界面" aria-label="收起界面"><svg><use href="#eye"/></svg></button>
    <button id="config" data-panel="options" class="circle" title="氛围设置" aria-label="氛围设置"><svg><use href="#settings"/></svg></button>
@@ -87,7 +136,7 @@
   <button id="greet" data-panel="greeting" title="编辑祝福"><span>愿新岁，常欢愉，皆胜意</span><svg class="sm"><use href="#edit"/></svg></button>
   <div class="time" id="timeBox">
    <div class="time-head"><svg><use href="#flower"/></svg><span id="timeLabel">距离春节还有</span><svg><use href="#flower"/></svg></div>
-   <div id="count" role="timer"><span>00</span>天<span>00</span>时<span>00</span>分<span>00</span>秒</div>
+   <div id="count" role="timer" aria-live="off"><span>00</span>天<span>00</span>时<span>00</span>分<span>00</span>秒</div>
    <time id="clock" hidden></time>
   </div>
  </section>
@@ -115,7 +164,7 @@
   </div>
   <aside id="handDock" aria-label="手势小窗" hidden>
    <div id="mirror" hidden>
-    <video id="selfie" aria-label="自己的摄像头镜像" muted playsinline disablepictureinpicture></video>
+    <video id="selfie" webkit-playsinline aria-label="自己的摄像头镜像" muted playsinline disablepictureinpicture></video>
     <canvas id="joint" aria-hidden="true"></canvas>
    </div>
    <button id="orbitExit" aria-label="关闭摄像头"><svg class="sm"><use href="#close"/></svg></button>
@@ -145,22 +194,23 @@
     <div><svg><use href="#rotateHand"/></svg><strong>左右移手</strong><span>旋转主体和星光</span></div>
     <div><svg><use href="#pinch"/></svg><strong>两指捏合</strong><span>散开后，拇指碰食指看图<br>再捏换一张，张掌放回</span></div>
    </div>
-   <p class="handPrivacy">请停好车挂入 P 挡。开启后，自己的实时镜像会显示在夜景右下角。画面只在本机识别，不保存、不上传。退出或切到后台会关闭摄像头。</p>
+   <p class="handPrivacy">车内请先驻车挂入 P 挡。开启后，自己的实时镜像会显示在夜景右下角。画面只在本机识别，不保存、不上传。退出或切到后台会关闭摄像头。</p>
    <p id="handFeedback" role="status" aria-live="polite"></p>
    <div class="row"><button id="handDemo">触控体验</button><button id="handStart" class="primary">开启摄像头</button></div>
   </div>
   <div id="music" class="panel" hidden>
+   <p id="deviceVolume" hidden>请用设备的音量键调节音乐音量。</p>
    <div class="row volume"><label for="volume">音量</label><input type="range" id="volume" min="0" max="100" value="45"><output for="volume">45%</output></div>
    <div id="list"></div>
    <div class="row musicBottom"><button id="playMode">顺序播放</button><button id="panelToggle">播放</button></div>
   </div>
   <form id="greeting" class="panel" hidden>
-   <label for="message">写一句画面上的祝福</label><input type="text" autocomplete="off" maxlength="20" id="message" placeholder="最多 20 个字">
+   <label for="message">写一句画面上的祝福</label><input type="text" autocomplete="off" maxlength="20" id="message" enterkeyhint="done" placeholder="最多 20 个字">
    <div class="suggestions"><button type="button">岁岁平安，年年欢喜</button><button type="button">愿所有奔赴都有归处</button><button type="button">新的一年，一路生花</button></div>
    <div class="row"><button type="button" id="restoreGreeting">恢复默认</button><button class="primary">保存祝福</button></div>
   </form>
   <form id="wishform" class="panel" hidden>
-   <label for="words">写下心愿，让它随灯升起</label><input type="text" id="words" maxlength="16" autocomplete="off" placeholder="愿家人岁岁平安">
+   <label for="words">写下心愿，让它随灯升起</label><input type="text" id="words" enterkeyhint="go" maxlength="16" autocomplete="off" placeholder="愿家人岁岁平安">
    <div class="suggestions"><button type="button">家人安康</button><button type="button">一路顺风</button><button type="button">万事胜意</button><button type="button">早日相见</button></div>
    <div class="row"><small>心愿只在这次放灯时显示</small><button class="primary">点灯放飞</button></div>
   </form>
@@ -186,7 +236,10 @@
    <label class="row" for="sleep">定时停播<select id="sleep"><option value="0">关闭</option><option value="10">10 分钟</option><option value="20">20 分钟</option><option value="30">30 分钟</option><option value="60">60 分钟</option></select></label>
    <p class="hint">点夜空放烟花，点灯笼接福。选「放烟花」看 2027 灯光秀。</p>
    <p class="basics">按住树或灯楼散开，松手聚合，左右拖动旋转。双指或滚轮缩放。放大后，单指滑动只移动画面。</p>
-   <p class="note">请在停车挂入 P 挡后使用 · 节日按北京时间计算</p>
+   <p class="note">车内请在驻车挂入 P 挡后使用 · 节日按北京时间计算</p>
+   <!-- web-only -->
+   <a class="guideLink" href="guide.html">手机玩法与常见问题 <span aria-hidden="true">↗</span></a>
+   <!-- /web-only -->
   </div>
  </section>
 </div>

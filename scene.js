@@ -92,27 +92,31 @@ window.lanternScene = function({prefs,toast,isClear,reveal,blessing,gift,swipe,h
     scale=clamp(Math.min(w/(portrait?500:1300),h/700),.67,1.6);
     let pw,ph,x,y;
     if(portrait){
-      ph= Math.max(h*.606, w*.54);
-      pw=ph*(meta.base/meta.h);x=clamp(w*.52-pw*meta.center,w-pw,0);y=h*.95-ph;
-      if(h<695)y-=.015*h;
+      // Each painting has a different crown and ground line. Reserve the actual
+      // controls first, including display cutouts and multi-line greetings.
+      const top=get('inscription').getBoundingClientRect().bottom+(scene==='plum'?19:9);
+      const foot=document.querySelector('footer').getBoundingClientRect().top-4;
+      const [crown,ground,center]={plum:[.03,.847,.48],christmas:[.023,.955,.49],
+        aurora:[.025,.812,.5],river:[.045,.81,.5]}[scene];
+      const room=Math.max(100,foot-top);
+      ph=Math.min(h*.635,room/(ground-crown));
+      pw=Math.max(w,ph*meta.base/meta.h);
+      x=clamp(w*center-pw*meta.center,w-pw,0);
+      y=foot-ph*ground-(room-ph*(ground-crown))*.33;
+    }else if(scene==='christmas'){
+      const headroom=h<=480?.86:.921;
+      pw=Math.max(w,Math.min(h*headroom*meta.base/meta.h,w*1.22));
+      ph=Math.min(h*headroom,pw*meta.h/meta.base);
+      x=(w-pw)*.63;y=(h*headroom-ph)*.49;
+      if(h<=540)ph=Math.min(ph,document.querySelector('footer').getBoundingClientRect().top-y);
     }else{
       pw=Math.max(w,Math.min(h*meta.base/meta.h,w*1.24));
       ph=pw*meta.h/meta.base;
       x=(w-pw)*.52;y=(h-ph)*(ph>h?.29:.45);
-    }
-    if(scene==='christmas'){
-      if(portrait){
-        // Place the star below the clock and keep the gift boxes above the action bar.
-        const edge=Math.min(h*.852,document.querySelector('footer').getBoundingClientRect().top+h*.025);
-        const ceiling=get('inscription').getBoundingClientRect().bottom+12;
-        const room=Math.min(h*.542,(edge-ceiling)/.954);
-        ph=Math.max(room,w*meta.h/meta.base);pw=ph*meta.base/meta.h;
-        x=clamp(w*.49-pw*meta.center,w-pw,0);y=edge-ph;
-      }else{
-        const headroom=h<=480?.86:.921;
-        pw=Math.max(w,Math.min(h*headroom*meta.base/meta.h,w*1.22));
-        ph=Math.min(h*headroom,pw*meta.h/meta.base);
-        x=(w-pw)*.63;y=(h*headroom-ph)*.49;
+      if(h<=540){
+        const foot=document.querySelector('footer').getBoundingClientRect().top;
+        ph=Math.min(ph,foot/(scene==='plum'?.85:.83));
+        y=Math.max(0,Math.min(y,foot-ph*.84));
       }
     }
     bounds={x,y,w:pw,h:ph};reset();
@@ -147,7 +151,7 @@ window.lanternScene = function({prefs,toast,isClear,reveal,blessing,gift,swipe,h
     if(name==='plum' && img.getAttribute('src')==='art/plates/plum.webp'){commit();return;}
     const incoming=new Image();
     incoming.onload=commit;
-    incoming.onerror=()=>{if(ticket===loadID)toast('场景图片加载失败，请重新选择')};
+    incoming.onerror=()=>{if(ticket===loadID)toast('场景图片加载失败，请切换场景或刷新页面')};
     incoming.src='art/plates/'+name+'.webp';
   }
   function atmosphere(dt) {
@@ -621,7 +625,19 @@ window.lanternScene = function({prefs,toast,isClear,reveal,blessing,gift,swipe,h
     else {last=0;refresh();}
   });
   window.addEventListener('blur',cancelTouches);
-  window.addEventListener('resize',()=>{cancelTouches();size();});
+  let pendingLayout=0;
+  function reflow(){
+    if(pendingLayout)return;
+    pendingLayout=requestAnimationFrame(()=>{
+      pendingLayout=0;
+      cancelTouches();size();
+    });
+  }
+  window.addEventListener('resize',reflow);
+  if(window.ResizeObserver){
+    const watcher=new ResizeObserver(reflow);
+    for(const el of [air,get('inscription'),document.querySelector('footer')])watcher.observe(el);
+  }
   size();
   return {load,show,wish,refresh,reset,cancelTouches,setLayer};
 };
