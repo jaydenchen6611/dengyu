@@ -22,9 +22,15 @@ For your own site, run `python3 -B tools/site_url.py https://example.org/dengyu/
 
 ## Local photos
 
-Tap My photos (我的照片) at the bottom of the scene, then Choose photos (选择照片). Select up to four images, each up to 24 MB. JPEG, PNG and WebP are recommended. Tap a thumbnail to enlarge it and tap again to advance. All four themes share the selection. No camera is needed.
+Tap My photos (我的照片) at the bottom of the scene, then Choose photos (选择照片). Select up to ten images, each up to 24 MB. JPEG, PNG and WebP are recommended. Tap a thumbnail to enlarge it and tap again to advance. All four themes share the selection. No camera is needed.
 
-The page resizes and re-encodes each image locally. It does not upload or persist your pictures or filenames. Reloading or leaving the page clears the selection. On shared screens use Clear photos (清空照片) when finished. This leaves the originals intact. Photos do not sync to another device. Some in-car browsers may not offer a file picker.
+The page resizes and re-encodes each image locally. It does not upload or persist your pictures or filenames. Reloading or leaving the page clears the selection. On shared screens use Clear photos (清空照片) when finished. This leaves the originals intact. No automatic sync.
+
+## Send photos to a parked car
+
+On a shared Wi-Fi network, select 我的照片 → 手机扫码传图 → 生成二维码. Scan within two minutes, tap 连接大屏 in the phone browser, then select and send photos. Verify the four digits on both screens and accept on the display. Ten pictures total, including local ones.
+
+Pairing is opt-in. The public PeerJS signaling service sees IP addresses, temporary IDs and session information. The invitation secret stays in the QR URL fragment and is removed on load. Never share the QR or link. Host ICE candidates are sealed using Web Crypto. Signaling closes before selection. Re-encoded pictures travel only over a direct, encrypted WebRTC data channel. There is no STUN or TURN configuration, server upload or relay fallback. Network isolation, VPNs, unavailable signaling, browsers and vehicle firmware may prevent a connection. Use HTTPS or a loopback origin. Offline HTML supports local photos only.
 
 ## Optional camera controls
 

@@ -4,6 +4,7 @@
 
 | 内容 | 来源与说明 |
 | --- | --- |
+| `qrcode.js` | [qrcode-generator 2.0.4](https://github.com/kazuhikoarase/qrcode-generator) 用于本地绘制二维码。移除部分注释链接，保留 [MIT 许可](qrcode-LICENSE.txt)。 |
 | `hand/` | Google MediaPipe 运行库、加载器与手势模型。保留 [Apache 2.0](hand/LICENSE.txt) 和[修改记录及上游声明](hand/NOTICE.txt)。本项目关闭了运行库中的性能日志传输。 |
 | `fonts/` | 三款字体的子集分别遵循 SIL OFL 1.1。见 [Ma Shan Zheng](fonts/mashanzheng-OFL.txt)、[Great Vibes](fonts/greatvibes-OFL.txt)、[Cormorant Garamond](fonts/cormorantgaramond-OFL.txt)。 |
 | `art/`、`icon.svg` | 四张背景与四张场景插画由本项目使用 OpenAI 图像工具生成。分享图来自实际网页截图，应用图标来自灯笼矢量图。 |

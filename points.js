@@ -51,16 +51,20 @@ window.createPointWorld=function(frames,prefs,refresh){
       const el=frames[i];
       if(!active||(personal&&i>=personal)){if(!el.hidden)el.hidden=true;continue;}
       const k=i*Math.PI*2/(personal||frames.length)+.53-airTime*.69;
-      const r=model.fir?[1.21,1.09,1.29,1.02][i]:model.plum?1.09:1.55;
-      const p=project(cos(k)*r,(model.fir?[.134,.36,.5,.233]:[-.42,.096,.575,-.115])[i]+.072*sin(clock*.56+i*2),sin(k)*r);
+      // More than four prints form a staggered spiral. Spread them into an
+      // ellipse when the user opens their hand, leaving the center visible.
+      const many=personal>4,band=many?(i%2?personal-1-Math.floor(i/2):i/2)/(personal-1):0;
+      const r=model.fir?(many?1.02+.24*band:[1.21,1.09,1.29,1.02][i]):model.plum?1.09:1.55;
+      const level=many?(model.fir?-.31+band*.96:-.6+band*1.2):(model.fir?[.134,.36,.5,.233]:[-.42,.096,.575,-.115])[i];
+      const p=project(cos(k)*r,level+.072*sin(clock*.56+i*2),sin(k)*r);
       const a=k-v.a;
       // Keep a little depth in the flying group without covering the greeting or the mirror.
       const depth=sin(a);
       const px=area?area.cx+cos(a)*area.w*.417:v.cx;
-      const py=area?area.cy+area.h*([-.245,.114,.314,-.062][i]+sin(a+.81)*.048):v.cy;
+      const py=area?area.cy+area.h*(many?sin(a)*.36:[-.245,.114,.314,-.062][i]+sin(a+.81)*.048):v.cy;
       const small=clamp(v.s*(model.fir?.164:model.plum?.17:.32)*p.p*(1+.196*depth),24,80);
       const large=clamp(Math.min(v.w,v.h)*(.082+.022*depth),34,114);
-      const d=mix(small,large,q);
+      const d=mix(small,large,q)*(many?1-(personal-4)*.035:1);
       // Narrow screens need a shallower elliptical path to keep the whole
       // frame inside the window. Do not change the projected tree or controls.
       const limit=Math.min(v.x,v.w-v.x)-small*.81-4;

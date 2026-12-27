@@ -7,13 +7,16 @@ window.createOrbit=function({prefs,scenes,field,exit,help,toast}){
   const video=$('#selfie'),ink=$('#joint'),pen=ink.getContext('2d');
   const poseLabel=$('#pose'),main=$('#handControl'),footer=$('footer');
   const poses={none:'等待入镜',rest:'已识别',open:'张掌',fist:'握拳',pinch:'捏合'};
-  const frames=scenes.map((s,i)=>{
+  const frames=[];
+  function addFrame(i){
+    const s=scenes[i];
     const button=document.createElement('button'),photo=new Image();
-    button.setAttribute('aria-label','查看'+s.name);
+    if(s)button.setAttribute('aria-label','查看'+s.name);
     photo.alt='';photo.draggable=false;button.hidden=true;
     button.appendChild(photo);tray.appendChild(button);button.onclick=()=>viewPhoto(i);
-    return button;
-  });
+    frames.push(button);
+  }
+  scenes.forEach((_,i)=>addFrame(i));
   const world=window.createPointWorld(frames,prefs,field.refresh);
   let photos=[],theme=scenes[0];
   const count=()=>photos.length||scenes.length;
@@ -31,6 +34,8 @@ window.createOrbit=function({prefs,scenes,field,exit,help,toast}){
     card.hidden=true;
     $('#postcard img').removeAttribute('src');
     frames.forEach(b=>{b.hidden=true;b.firstChild.removeAttribute('src');});
+    while(frames.length<items.length)addFrame(frames.length);
+    while(frames.length>Math.max(items.length,scenes.length))frames.pop().remove();
     photos=items;
     index=photos.length?0:scenes.indexOf(theme);
     stage='shape';
@@ -74,7 +79,7 @@ window.createOrbit=function({prefs,scenes,field,exit,help,toast}){
     $('#postcard img').src=photo?photo.src:picture(scenes[i]);
     $('#postcard img').alt=photo?'我的照片，第 '+(i+1)+' 张':scenes[i].name;
     $('#postcard b').textContent=photo?'留影':scenes[i].name;
-    $('#postcard small').textContent='0'+(i+1)+'  /  0'+count();
+    $('#postcard small').textContent=String(i+1).padStart(2,'0')+'  /  '+String(count()).padStart(2,'0');
     $('#photoNext').setAttribute('aria-label',count()===1?'放回照片':'下一张照片');
     position();
     update('photo');

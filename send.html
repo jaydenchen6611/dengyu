@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' blob:; font-src 'self'; connect-src wss://0.peerjs.com; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#08152b">
+<title>手机传图 · 灯屿</title>
+<link rel="icon" href="icon.svg">
+<link rel="stylesheet" href="send.css">
+<script defer src="photos.js"></script>
+<script defer src="transfer.js"></script>
+<script defer src="send.js"></script>
+</head>
+<body>
+<header><span>灯屿</span><i></i>手机直传</header>
+<main>
+ <div id="art" aria-hidden="true"><img src="art/river.webp" alt=""><img src="art/christmas.webp" alt=""><img src="art/plum.webp" alt=""></div>
+ <h1 id="title">把照片送到大屏</h1>
+ <p id="hint" role="status" aria-live="polite">手机和大屏请连接同一 Wi-Fi，或让大屏连接这台手机的热点。</p>
+ <div id="codeBox" hidden>大屏核对码 <strong id="digits"></strong></div>
+ <input type="file" accept="image/jpeg,image/png,image/webp,image/heic,image/heif,image/avif" multiple id="files" hidden autocomplete="off" aria-label="从相册选择照片">
+ <div id="review" hidden><div id="thumbs"></div><p id="notice" role="status"></p></div>
+ <progress id="progress" aria-label="发送进度" hidden></progress>
+ <div id="actions">
+  <button id="connect" hidden>连接大屏</button>
+  <button id="pick" hidden>选择照片</button>
+  <button id="send" hidden>发送</button>
+ </div>
+ <p id="privacy">连接时，PeerJS 配对服务会看到 IP 和临时连接信息。照片只在两台设备之间直传，不上传服务器。</p>
+ <button id="quit" hidden>取消连接</button>
+ <a id="home" href="./" hidden>在手机上打开灯屿</a>
+ <noscript>请在系统浏览器中启用 JavaScript 后重新扫码。</noscript>
+</main>
+</body>
+</html>

@@ -94,7 +94,7 @@ async function main(){
     await select([portrait]);await count(1);
     await tap('#viewPhotos');const dims=await card();assert.equal(dims.width,800);assert.equal(dims.height,1600);
     await shot('portrait');await tap('#photoNext');await page.locator('#postcard').waitFor({state:'hidden'});
-    await album();await select([landscape,corrupt,sample,portrait,sample]);await count(4);
+    await album();await select([landscape,corrupt,sample,portrait,...Array(7).fill(portrait)]);await count(10);
     assert.match(await page.innerText('#albumStatus'),/最多保留/);
     assert.equal(await storage(),before);
     assert(await page.evaluate(async token=>{
@@ -103,18 +103,22 @@ async function main(){
     },token));
     await shot('full');
     await tap('#albumGrid>div:nth-child(2) .photoThumb');await card();
-    await tap('#managePhotos');await tap('#albumGrid>div:nth-child(3) .removePhoto');await count(3);
+    await tap('#managePhotos');await tap('#albumGrid>div:nth-child(3) .removePhoto');await count(9);await select([portrait]);await count(10);
     await tap('.close');
     for(const [id,width,height] of [['plum',320,568],['christmas',844,390],['river',390,844],['aurora',1280,720]]){
       await page.setViewportSize({width,height});
       await page.goto(base.href+'#'+id);
       await page.waitForFunction(id=>document.body.dataset.scene===id&&document.querySelector('#panorama').getAttribute('src')==='art/plates/'+id+'.webp',id);
-      await album();await count(3);await tap('.close');
+      await album();await count(10);await tap('.close');
       await tap('#config');await tap('#handHelp');await tap('#handDemo');await tap('#orbOpen');
-      await page.waitForFunction(()=>document.querySelectorAll('#memories button:not([hidden])').length===3);
+      await page.waitForFunction(()=>document.querySelectorAll('#memories button:not([hidden])').length===10);
       await tap('#orbPinch');await card();await shot(id+'-card');
-      await tap('#orbPinch');await card();await tap('#photoNext');await card();await tap('#orbPinch');await card();
-      assert.equal(await page.innerText('#photoNext small'),'01 / 03');
+      for(let n=2;n<=10;n++){
+        await tap(n%2?'#orbPinch':'#photoNext');await card();
+        assert.equal(await page.innerText('#photoNext small'),String(n).padStart(2,'0')+' / 10');
+      }
+      await tap('#orbPinch');await card();
+      assert.equal(await page.innerText('#photoNext small'),'01 / 10');
       await tap('#photoBack');await tap('#orbFist');await tap('#orbitExit');
     }
     await tap('#config');await tap('#options .albumLink');await tap('#clearPhotos');await count(0);

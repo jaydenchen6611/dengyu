@@ -10,8 +10,8 @@ from preview import BASE, ROOT, FILES, TYPES, HAND
 from site_url import current
 
 DIST = BASE / '成品'
-OFFLINE = DIST / '灯屿_本地相册_离线预览_v12.html'
-SITE = DIST / '灯屿_本地相册_静态部署_v12.zip'
+OFFLINE = DIST / '灯屿_扫码传图_离线预览_v13.html'
+SITE = DIST / '灯屿_扫码传图_静态部署_v13.zip'
 
 
 def build():
@@ -24,7 +24,7 @@ def build():
             assert b'odml.pa.googleapis.com' not in path.read_bytes()
         elif path.suffix in ('.html', '.css', '.js', '.svg'):
             assert not re.search(r'/Users/|https?://(?!www\.w3\.org/|schema\.org[\x22/]|github\.com/jaydenchen6611/dengyu\b)|file://|localhos[t]|127\.0\.0\.1|\.env\b', path.read_text().replace(canonical, ''))
-    assert "connect-src 'self' blob: data:;" in paths['index.html'].read_text()
+    assert "connect-src 'self' blob: data: wss://0.peerjs.com;" in paths['index.html'].read_text()
     with ZipFile(SITE, 'w', ZIP_DEFLATED, compresslevel=8) as archive:
         for key, path in paths.items():
             archive.write(path, key)
@@ -33,7 +33,7 @@ def build():
         assert all(archive.read(k) == f.read_bytes() for k, f in paths.items())
     data = {name:'data:'+TYPES[f.suffix]+';base64,'+b64encode(f.read_bytes()).decode('ascii')
             for name,f in paths.items() if f.suffix in ('.woff2','.svg','.mp3','.webp')}
-    head = paths['index.html'].read_text()
+    head = paths['index.html'].read_text().replace(' wss://0.peerjs.com;', ';')
     head = head.replace('<html lang="zh-CN">', '<html lang="zh-CN" data-start="christmas">')
     head = re.sub(r'<!-- web-only -->.*?<!-- /web-only -->', '', head, flags=re.S)
     head = head.replace('<link rel="stylesheet" href="mobile.css">', '')
@@ -43,7 +43,7 @@ def build():
     for name in ('fonts/mashanzheng.woff2','fonts/cormorantgaramond.woff2','fonts/greatvibes.woff2','art/plum.webp'):
         css = css.replace('url('+name+')','url('+data[name]+')')
     head = head.replace('<link rel="stylesheet" href="style.css">','<style>'+css+'</style>')
-    source = '\n'.join(paths[part].read_text() for part in ('viewport.js','scene.js','palm.js','sculpt.js','cloud.js','ornaments.js','points.js','orbit.js','album.js','app.js'))
+    source = '\n'.join(paths[part].read_text() for part in ('viewport.js','scene.js','palm.js','sculpt.js','cloud.js','ornaments.js','points.js','orbit.js','photos.js','album.js','app.js'))
     for part in ["'art/'+scene+'.webp'", "'art/plates/'+scene+'.webp'", "'art/plates/'+name+'.webp'", "'art/plates/plum.webp'",
                  "'music/'+two(tracks[activeTrack][0])+'.mp3'"]:
         assert part in source

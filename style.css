@@ -365,6 +365,10 @@ header{z-index:var(--chrome)}
 #choosePhotos:disabled{opacity:.65;cursor:wait}
 #albumStatus:not(:empty){color:#ffc1a6;font-size:14px;line-height:1.6;margin:8px 0}
 #albumGrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#albumGrid.many{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+#albumGrid.many .photoThumb{height:clamp(72px,12vh,98px)}
+@media(max-width:430px){#albumGrid.many{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-height:500px) and (min-width:540px){#albumGrid.many{grid-template-columns:repeat(5,minmax(0,1fr))}}
 #albumGrid>div{position:relative;min-width:0}
 #albumGrid>div:only-child{grid-column:1/-1}
 .photoThumb{display:block;width:100%;overflow:hidden;height:clamp(94px,17vh,156px);background:#070f1d;border-radius:8px}
@@ -449,4 +453,37 @@ header{z-index:var(--chrome)}
  #photoNext>span{padding:.7vh 1%}
  #photoNext b{font-size:16px}
  #photoNext small{font-size:14px}
+}
+
+/* Keep both ways of adding pictures in the existing album sheet. */
+.albumTools:has(#pairPhotos:not([hidden])){flex-wrap:wrap;gap:8px 12px;justify-content:center}
+.albumTools:has(#pairPhotos) #albumCount{width:100%;text-align:center}
+#pairPhotos,#pairPhotos + #choosePhotos{border:1px solid var(--hair);gap:7px;padding-inline:15px}
+#pairPhotos:disabled{opacity:.58}
+#pairPane{text-align:center}
+.pairContent{display:flex;align-items:center;justify-content:center;flex-direction:column;gap:14px;padding:10px 0 4px}
+#pairTitle{color:var(--ink);font-size:18px;font-weight:600;line-height:1.5}
+#matchCode{display:block;font:500 40px/1.42 ui-monospace,monospace;color:var(--pearl);letter-spacing:.18em;margin:.24em 0;padding-left:.18em}
+#pairNote{margin:9px auto 0;line-height:1.7;font-size:15px;color:var(--muted);max-width:24em;text-wrap:pretty}
+#pairTime{margin-top:7px;color:var(--gold);font-size:14px;font-variant-numeric:tabular-nums}
+#pairCode{width:min(246px,76vw,40vh);height:auto;image-rendering:pixelated;border-radius:10px;flex-shrink:0}
+#pairProgress{margin:18px 0;width:100%;accent-color:var(--gold)}
+.pairActions{display:flex;align-items:center;gap:8px;justify-content:space-evenly;margin-top:19px;padding-top:14px;border-top:1px solid var(--hair)}
+.pairActions button{padding-inline:18px}
+#backAlbum{color:var(--pearl)}
+.maskPhotos #pairCode,.maskPhotos #matchCode{visibility:hidden}
+@media(min-width:680px) and (orientation:landscape){
+ #sheet:has(#pairPane:not([hidden]) #pairCode:not([hidden])){width:min(625px,100%)}
+ .pairContent:has(#pairCode:not([hidden])){flex-direction:row;gap:26px;text-align:left;padding:0}
+ #pairCode{width:clamp(155px,53vh,255px)}
+}
+@media(max-width:370px){
+ #pairPhotos,#pairPhotos + #choosePhotos{gap:5px;padding-inline:9px;font-size:15px}
+ .pairActions button{padding-inline:10px}
+}
+@media(max-height:465px){
+ .pairActions{margin-top:8px;padding-top:5px}
+ .pairContent{padding:0}
+ #pairNote{margin-top:5px;font-size:14px}
+ #matchCode{margin:0;font-size:32px}
 }

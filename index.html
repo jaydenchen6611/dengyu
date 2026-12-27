@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' blob: 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; media-src 'self' blob: data:; connect-src 'self' blob: data:; worker-src 'self' blob:; base-uri 'none'; object-src 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' blob: 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; media-src 'self' blob: data:; connect-src 'self' blob: data: wss://0.peerjs.com; worker-src 'self' blob:; base-uri 'none'; object-src 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#08112a">
 <title>灯屿｜2027 春节倒计时、互动圣诞树与节日夜景</title>
@@ -63,6 +63,12 @@
 <script defer src="ornaments.js"></script>
 <script defer src="points.js"></script>
 <script defer src="orbit.js"></script>
+<script defer src="photos.js"></script>
+<!-- web-only -->
+<script defer src="qrcode.js"></script>
+<script defer src="transfer.js"></script>
+<script defer src="receive.js"></script>
+<!-- /web-only -->
 <script defer src="album.js"></script>
 <script defer src="app.js"></script>
 </head>
@@ -196,21 +202,45 @@
   <div class="sheetHead"><h2 id="panelTitle"></h2><button class="close" aria-label="关闭"><svg><use href="#close"/></svg></button></div>
   <div id="skin" class="panel" hidden><div id="skinList"></div></div>
   <div id="album" class="panel" hidden>
+   <div id="albumHome">
    <input id="photoFiles" type="file" accept="image/jpeg,image/png,image/webp,image/heic,image/heif,image/avif" multiple hidden autocomplete="off" aria-label="从设备选择照片">
    <div id="albumIntro">
     <div class="prints" aria-hidden="true"><img alt=""><img alt=""><img alt=""></div>
-    <p>最多选 4 张，四个主题都能看</p>
+    <p>最多选 10 张，四个主题都能看</p>
    </div>
    <div class="albumTools">
     <span id="albumCount" hidden></span>
+    <!-- web-only -->
+    <button id="pairPhotos" class="primary"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H3v5m13-5h5v5M3 16v5h5m8 0h5v-5M3 12h18M7 7h2m6 10h2"/></svg>手机扫码传图</button>
+    <!-- /web-only -->
     <button id="choosePhotos" class="primary"><svg><use href="#photosIcon"/></svg><span>选择照片</span></button>
    </div>
    <p id="albumStatus" role="status" aria-live="polite"></p>
    <div id="albumGrid"></div>
-   <p class="albumPrivacy"><svg aria-hidden="true"><use href="#lockIcon"/></svg><span>照片只在当前页面显示，不上传。<br>刷新或离开页面后清空。</span></p>
+   <p class="albumPrivacy"><svg aria-hidden="true"><use href="#lockIcon"/></svg><span>照片不上传服务器，四景共用。<br>刷新或离开页面后清空。</span></p>
    <div class="row" id="albumActions" hidden>
     <button id="clearPhotos">清空照片</button><button class="primary" id="viewPhotos">看照片</button>
    </div>
+   </div>
+   <!-- web-only -->
+   <div id="pairPane" hidden>
+    <div class="pairContent">
+     <canvas id="pairCode" role="img" aria-label="用手机系统相机扫此二维码" hidden></canvas>
+     <div>
+      <p id="pairTitle" role="status" aria-live="polite"></p>
+      <strong id="matchCode" aria-label="核对码" hidden></strong>
+      <p id="pairNote"></p>
+      <progress id="pairProgress" hidden aria-label="接收进度"></progress>
+      <p id="pairTime" hidden></p>
+     </div>
+    </div>
+    <div class="pairActions">
+     <button id="backAlbum">返回相册</button>
+     <button class="primary" id="makeCode">生成二维码</button>
+     <button class="primary" id="takePhotos" hidden>确认接收</button>
+    </div>
+   </div>
+   <!-- /web-only -->
   </div>
   <div id="handPanel" class="panel" hidden>
    <div class="handGuide">
