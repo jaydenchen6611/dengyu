@@ -14,7 +14,7 @@ HAND = ("hand/vision_bundle.js", "hand/vision_wasm_internal.js",
         "hand/vision_wasm_internal.wasm", "hand/gesture_recognizer.task")
 FILES = (
     "index.html", "icon.svg", "app.js", "scene.js", "style.css", "palm.js", "sculpt.js", "cloud.js", "ornaments.js", "points.js", "orbit.js",
-    "mobile.css", "viewport.js", "guide.html", "guide.css", "sitemap.xml", "manifest.webmanifest",
+    "album.js", "mobile.css", "viewport.js", "guide.html", "guide.css", "sitemap.xml", "manifest.webmanifest",
     "art/share.jpg", "art/touch-180.png", "art/icon-192.png", "art/icon-512.png",
     "LICENSE", "NOTICES.md",
     *HAND, "hand/LICENSE.txt", "hand/NOTICE.txt",

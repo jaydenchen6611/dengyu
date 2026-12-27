@@ -20,8 +20,14 @@ Visit [localhost](http://127.0.0.1:8177/) or the address printed by the preview 
 
 For your own site, run `python3 -B tools/site_url.py https://example.org/dengyu/` with your actual URL. Commit your changes and publish the root of the main branch with GitHub Pages. Test with `node tools/check-motion.cjs`, `node tools/check-music.cjs` and `python3 -B tools/check-seo.py`.
 
+## Local photos
+
+Tap My photos (我的照片) at the bottom of the scene, then Choose photos (选择照片). Select up to four images, each up to 24 MB. JPEG, PNG and WebP are recommended. Tap a thumbnail to enlarge it and tap again to advance. All four themes share the selection. No camera is needed.
+
+The page resizes and re-encodes each image locally. It does not upload or persist your pictures or filenames. Reloading or leaving the page clears the selection. On shared screens use Clear photos (清空照片) when finished. This leaves the originals intact. Photos do not sync to another device. Some in-car browsers may not offer a file picker.
+
 ## Optional camera controls
 
-Open your palm to scatter lights, make a fist to regroup them, or move your hand sideways to rotate. Pinch after scattering to view and cycle through the included pictures. Hand tracking needs a secure context and camera permission. Frames are processed on the device. Touch controls work without the camera.
+Open your palm to scatter lights, make a fist to regroup them, or move your hand sideways to rotate. Pinch after scattering to view and cycle through your selection or the built-in pictures. Hand tracking needs a secure context and camera permission. Frames are processed on the device. Touch controls work without the camera.
 
 Use only while parked. This independent project has no connection to vehicle controls. See the [MIT license](LICENSE) and [third-party notices](NOTICES.md).

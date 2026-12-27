@@ -50,7 +50,7 @@ function setup(initial,{block=false,hidden=false}={}){
   };
   const location={hash:'#'+initial,replace(h){this.hash=h;}};
   const window={
-    addEventListener:listen,createOrbit:()=>({}),createSceneCamera:()=>({}),
+    addEventListener:listen,createOrbit:()=>({}),createSceneAlbum:()=>({}),createSceneCamera:()=>({}),
     lanternScene(options){swipe=options.swipe;return {load(){},refresh(){}};}
   };
   // v8 stored one track across three scenes and a separate Christmas index.

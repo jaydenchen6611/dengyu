@@ -12,6 +12,8 @@ window.createPointWorld=function(frames,prefs,refresh){
   let model,display,positions=[],area,focus=false,interactive=false;
   let yaw=0,goalYaw=0,clock=0,airTime=0,touching=0,f=0,items=0,boxes=0,goal=0;
   const cards=[];
+  let personal=0;
+  function album(size){personal=size;cards.length=0;refresh();}
   function start(kind){
     if(model?.kind===kind)return;
     model=window.nightSculpture(kind);
@@ -42,13 +44,13 @@ window.createPointWorld=function(frames,prefs,refresh){
     return {x:v.cx+dx*v.rx*p*.86,y:v.cy+dy*v.ry*p*.88,z:Z,p};
   }
   function photos(v){
-    const orbit=interactive||model.kind==='christmas';
+    const orbit=personal>0||interactive||model.kind==='christmas';
     const active=orbit||items>.002||goal;
     const q=smooth(items);
     for(let i=0;i<frames.length;i++){
       const el=frames[i];
-      if(!active){if(!el.hidden)el.hidden=true;continue;}
-      const k=i*1.570796+.53-airTime*.69;
+      if(!active||(personal&&i>=personal)){if(!el.hidden)el.hidden=true;continue;}
+      const k=i*Math.PI*2/(personal||frames.length)+.53-airTime*.69;
       const r=model.fir?[1.21,1.09,1.29,1.02][i]:model.plum?1.09:1.55;
       const p=project(cos(k)*r,(model.fir?[.134,.36,.5,.233]:[-.42,.096,.575,-.115])[i]+.072*sin(clock*.56+i*2),sin(k)*r);
       const a=k-v.a;
@@ -132,5 +134,5 @@ window.createPointWorld=function(frames,prefs,refresh){
   function moving(){
     return touching>0||Math.abs(boxes-goal)>.009||Math.abs(items-goal)>.009||goal&&!focus;
   }
-  return {start,turn,mode,fit,enabled,draw,hit,target,moving,card:i=>cards[i]};
+  return {start,turn,mode,fit,enabled,draw,hit,target,moving,album,card:i=>cards[i]};
 };

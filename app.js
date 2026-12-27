@@ -325,7 +325,7 @@
   setInterval(tick,1000);
   const shade=$('#shade'), view=$('#view');
   let priorFocus, fortune=-1;
-  const titles={skin:'切换场景',music:'背景音乐',wishform:'放一盏天灯',greeting:'编辑祝福',fortunePaper:'新年福签',options:'氛围设置',handPanel:'隔空手势'};
+  const titles={skin:'切换场景',music:'背景音乐',wishform:'放一盏天灯',greeting:'编辑祝福',fortunePaper:'新年福签',options:'氛围设置',handPanel:'隔空手势',album:'我的照片'};
   const handStart=$('#handStart'),handNote=$('#handFeedback');
   function cameraInfo(){
     const blocked=camera.unavailable();
@@ -340,6 +340,10 @@
   }
   const orbit=window.createOrbit({
     prefs,scenes,field,toast,exit:endHands,help:()=>open('handPanel')
+  });
+  const album=window.createSceneAlbum({
+    change:orbit.setPhotos, picture:orbit.picture,
+    view(i){close();orbit.viewPhoto(i);$('#photoNext').focus({preventScroll:true});}
   });
   const camera=window.createSceneCamera({
     video:$('#selfie'),observe:orbit.observe,
@@ -377,19 +381,21 @@
   }
   function close() {
     if(shade.hidden)return;
+    if(!$('#album').hidden)album.cancel();
     shade.hidden=true;view.removeAttribute('inert');view.removeAttribute('aria-hidden');
     $('#words').value='';
-    if(priorFocus)priorFocus.focus({preventScroll:true});
+    if(priorFocus)(priorFocus.offsetWidth?priorFocus:$('#config')).focus({preventScroll:true});
     field.refresh();
   }
   function open(id) {
     field.cancelTouches();
-    priorFocus=document.activeElement;
+    if(shade.hidden)priorFocus=document.activeElement;
     $$('.panel').forEach(el=>el.hidden=el.id!==id);
     const winterTitles={fortunePaper:'你的圣诞礼物',wishform:'向星星许愿'};
     $('#panelTitle').textContent=holiday()&&winterTitles[id]?winterTitles[id]:titles[id];
     if(id==='music')$('#panelTitle').textContent=current.name+' · '+titles.music;
     if(id==='handPanel')cameraInfo();
+    if(id==='album')album.open(current,scenes);
     if(id==='greeting')$('#message').value=prefs.lines[current.id]||current.line;
     if(id==='fortunePaper')drawFortune();
     if(id==='skin'){

@@ -44,6 +44,9 @@ async function geometry(page, size){
   const fails=await page.evaluate(([w,h,t=0,b=0,side=0])=>{
     const found=[];
     const rect=id=>document.querySelector(id).getBoundingClientRect();
+    const photos=rect('#photos'),fire=rect('#fire');
+    if(document.querySelector('#photos').nextElementSibling.id!=='fire'||
+       photos.right>fire.left||Math.abs(photos.y-fire.y)>1)found.push('photos must be immediately left of fire');
     const buttons=[...document.querySelectorAll('header button,footer button,#greet')];
     const boxes=buttons.map(el=>el.getBoundingClientRect());
     const overlaps=(a,b)=>Math.min(a.right,b.right)>Math.max(a.left,b.left)+1 &&
@@ -109,8 +112,9 @@ async function main(){
     console.log(family, samples.length*themes.length,'scene/size checks',JSON.stringify(errors.slice(0,10)));
     for(const size of [samples[0],samples[3],samples[6],samples[9]]){
       await setSize(page,size);
-      for(const id of ['scenes','playlist','config','greet','wish','fortune']){
+      for(const id of ['scenes','playlist','config','greet','photos','wish','fortune']){
         await tap('#'+id);await on('#sheet');
+        if(id==='photos')await on('#choosePhotos');
         assert(await page.locator('#sheet').evaluate(el=>el.scrollWidth<=el.clientWidth+1),size[0]+' '+id+' cuts off content');
         if(size[0]===320&&id==='playlist')await screenshot(page,'small-player');
         await close();

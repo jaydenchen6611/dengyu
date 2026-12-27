@@ -25,6 +25,12 @@
 
 iPhone 可在 Safari 分享菜单中添加到主屏幕，安卓可在 Chrome 菜单中添加。网页使用安全边距和可见视口适应横竖屏与输入法。主屏幕入口需要网络。车内请停好车挂入 P 挡后再使用。摄像头、全屏和有声自动播放受设备与浏览器权限限制。
 
+## 把自己的照片放进夜景
+
+点底部「我的照片 → 选择照片」，从本机选 1 至 4 张图片。轻点小相框放大，点大图换下一张，也可以用原来的捏合手势。只选一张时再点或捏合就放回。四个主题共用本次选择，无需摄像头。单张上限 24 MB，建议用 JPG、PNG 或 WebP。HEIC 的读取取决于浏览器。
+
+照片只供当前页面使用。浏览器逐张缩小并重新编码，长边最多 1600 像素。照片和文件名不会上传或写入站点存储。可逐张移除或「清空照片」，不影响相册原件。刷新或离开页面会清空，切换主题保留。共用设备请用完清空。手机和车机之间不会同步照片，车机浏览器需提供文件选择器。
+
 ## 在自己的电脑上运行
 
 网站使用原生 HTML、CSS、JavaScript、WebGL 和 Canvas 2D。所有运行资源随仓库提供，无需安装前端框架或配置 API 密钥。安装 Python 3 后执行以下命令。
@@ -51,7 +57,7 @@ python3 -B tools/preview.py
 | `index.html`、`style.css`、`mobile.css`、`viewport.js` | 页面、触控区、安全边距、软键盘 |
 | `app.js`、`scene.js` | 主题、音频、节日时间、烟花和触摸手势 |
 | `sculpt.js`、`cloud.js`、`points.js`、`ornaments.js` | 三维模型、粒子投影与挂件，图形能力不足时使用 Canvas 2D |
-| `palm.js`、`orbit.js`、`hand/` | 本机手势识别、镜像小窗、照片和触控体验 |
+| `palm.js`、`orbit.js`、`album.js`、`hand/` | 本机手势识别、镜像小窗、本地相册和触控体验 |
 | `art/`、`music/`、`fonts/` | 场景配图、16 首器乐配乐、字体及相关声明 |
 
 ```sh
@@ -62,7 +68,7 @@ python3 -B tools/build.py
 python3 -B tools/verify.py
 ```
 
-手机浏览器测试、素材更换和提交约定见[贡献指南](CONTRIBUTING.md)。部署直接使用现有 MP3。自愿重制历史曲目选段时，`tools/render_scores.py` 还需要 NumPy、SoX 和 FFmpeg。
+手机浏览器测试、素材更换和提交约定见[贡献指南](CONTRIBUTING.md)。启动本机预览后，可用 `node tools/check-album.cjs chromium` 和 `node tools/check-album.cjs webkit` 测试本地选图、移除和网络请求。测试仅使用合成图和内置素材。部署直接使用现有 MP3。自愿重制历史曲目选段时，`tools/render_scores.py` 还需要 NumPy、SoX 和 FFmpeg。
 
 ## 隐私与许可
 

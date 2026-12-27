@@ -45,7 +45,7 @@
   "operatingSystem":"iOS, Android, Windows, macOS, Linux",
   "isAccessibleForFree":true,
   "offers":{"@type":"Offer","price":"0","priceCurrency":"CNY"},
-  "featureList":["节日倒计时","触屏互动","本机手势识别","主题音乐"],
+  "featureList":["节日倒计时","触屏互动","本机手势识别","本地照片相框","主题音乐"],
   "softwareHelp":"https://jaydenchen6611.github.io/dengyu/guide.html",
   "license":"https://github.com/jaydenchen6611/dengyu/blob/main/LICENSE"
 }
@@ -63,6 +63,7 @@
 <script defer src="ornaments.js"></script>
 <script defer src="points.js"></script>
 <script defer src="orbit.js"></script>
+<script defer src="album.js"></script>
 <script defer src="app.js"></script>
 </head>
 <body data-scene="plum">
@@ -71,6 +72,11 @@
 <!-- /web-only -->
 <svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" style="display:none">
  <defs>
+  <symbol id="photosIcon" viewBox="0 0 24 24">
+   <rect x="5.5" y="2.5" width="16" height="16" rx="3"/><circle cx="11" cy="7.5" r="1.5"/>
+   <path d="m6 16 4.2-4.3 2.5 2.3 4.3-4.5 4.5 4.5M2.5 6v12.5a3 3 0 0 0 3 3H18"/>
+  </symbol>
+  <symbol id="lockIcon" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 5v2"/></symbol>
   <symbol id="down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
   <symbol id="eye" viewBox="0 0 24 24"><path d="M2 12q10-15 20 0-10 15-20 0Z"/><circle cx="12" cy="12" r="3.2"/></symbol>
   <symbol id="settings" viewBox="0 0 24 24"><path d="M3 6h3m4 0h11M3 12h11m4 0h3M3 18h5m4 0h9"/><circle cx="8" cy="6" r="2.2"/><circle cx="16" cy="12" r="2.2"/><circle cx="10" cy="18" r="2.2"/></symbol>
@@ -150,6 +156,7 @@
    <button id="nextSong" aria-label="下一首" title="下一首"><svg><use href="#next"/></svg></button>
   </div>
   <div class="actions">
+   <button id="photos" data-panel="album" aria-haspopup="dialog" aria-controls="album"><svg aria-hidden="true"><use href="#photosIcon"/></svg>我的照片</button>
    <button id="fire"><svg><use href="#burst"/></svg>放烟花</button>
    <button id="wish" data-panel="wishform"><svg><use href="#sky"/></svg>放天灯</button>
    <button id="fortune" data-panel="fortunePaper"><svg><use href="#luck"/></svg>抽福签</button>
@@ -160,6 +167,7 @@
   <div id="memories" hidden></div>
   <div id="postcard" hidden>
    <button id="photoNext" aria-label="下一张照片"><img alt="" draggable="false"><span><b></b><small></small></span></button>
+   <button id="managePhotos" data-panel="album" aria-label="我的照片" title="我的照片"><svg class="sm"><use href="#photosIcon"/></svg></button>
    <button id="photoBack" aria-label="放回星云"><svg class="sm"><use href="#close"/></svg></button>
   </div>
   <aside id="handDock" aria-label="手势小窗" hidden>
@@ -187,6 +195,23 @@
  <section id="sheet" role="dialog" aria-modal="true" aria-labelledby="panelTitle">
   <div class="sheetHead"><h2 id="panelTitle"></h2><button class="close" aria-label="关闭"><svg><use href="#close"/></svg></button></div>
   <div id="skin" class="panel" hidden><div id="skinList"></div></div>
+  <div id="album" class="panel" hidden>
+   <input id="photoFiles" type="file" accept="image/jpeg,image/png,image/webp,image/heic,image/heif,image/avif" multiple hidden autocomplete="off" aria-label="从设备选择照片">
+   <div id="albumIntro">
+    <div class="prints" aria-hidden="true"><img alt=""><img alt=""><img alt=""></div>
+    <p>最多选 4 张，四个主题都能看</p>
+   </div>
+   <div class="albumTools">
+    <span id="albumCount" hidden></span>
+    <button id="choosePhotos" class="primary"><svg><use href="#photosIcon"/></svg><span>选择照片</span></button>
+   </div>
+   <p id="albumStatus" role="status" aria-live="polite"></p>
+   <div id="albumGrid"></div>
+   <p class="albumPrivacy"><svg aria-hidden="true"><use href="#lockIcon"/></svg><span>照片只在当前页面显示，不上传。<br>刷新或离开页面后清空。</span></p>
+   <div class="row" id="albumActions" hidden>
+    <button id="clearPhotos">清空照片</button><button class="primary" id="viewPhotos">看照片</button>
+   </div>
+  </div>
   <div id="handPanel" class="panel" hidden>
    <div class="handGuide">
     <div><svg><use href="#palmIcon"/></svg><strong>张开手掌</strong><span>让树冠和挂件散开</span></div>
@@ -194,6 +219,7 @@
     <div><svg><use href="#rotateHand"/></svg><strong>左右移手</strong><span>旋转主体和星光</span></div>
     <div><svg><use href="#pinch"/></svg><strong>两指捏合</strong><span>散开后，拇指碰食指看图<br>再捏换一张，张掌放回</span></div>
    </div>
+   <button class="albumLink" data-panel="album"><svg><use href="#photosIcon"/></svg>我的照片<small>选择照片</small><svg class="sm"><use href="#down"/></svg></button>
    <p class="handPrivacy">车内请先驻车挂入 P 挡。开启后，自己的实时镜像会显示在夜景右下角。画面只在本机识别，不保存、不上传。退出或切到后台会关闭摄像头。</p>
    <p id="handFeedback" role="status" aria-live="polite"></p>
    <div class="row"><button id="handDemo">触控体验</button><button id="handStart" class="primary">开启摄像头</button></div>
@@ -220,6 +246,7 @@
   </div>
   <div class="panel" id="options" hidden>
    <div class="seg" role="group" aria-label="时间显示"><button data-time="count">节日倒计时</button><button data-time="clock">时钟</button><button data-time="none">隐藏时间</button></div>
+   <button class="albumLink" data-panel="album"><svg><use href="#photosIcon"/></svg>我的照片<small>选择照片</small><svg class="sm"><use href="#down"/></svg></button>
    <button id="handHelp"><svg><use href="#palmIcon"/></svg>隔空手势说明与触控体验<svg class="sm"><use href="#down"/></svg></button>
    <label class="row" for="gestures">触屏手势<input id="gestures" type="checkbox" class="switch" aria-controls="shortcuts"></label>
    <div id="shortcuts">

@@ -10,8 +10,8 @@ from preview import BASE, ROOT, FILES, TYPES, HAND
 from site_url import current
 
 DIST = BASE / '成品'
-OFFLINE = DIST / '灯屿_手机与车机_离线预览_v10.html'
-SITE = DIST / '灯屿_手机与车机_静态部署_v10.zip'
+OFFLINE = DIST / '灯屿_本地相册_离线预览_v12.html'
+SITE = DIST / '灯屿_本地相册_静态部署_v12.zip'
 
 
 def build():
@@ -43,7 +43,7 @@ def build():
     for name in ('fonts/mashanzheng.woff2','fonts/cormorantgaramond.woff2','fonts/greatvibes.woff2','art/plum.webp'):
         css = css.replace('url('+name+')','url('+data[name]+')')
     head = head.replace('<link rel="stylesheet" href="style.css">','<style>'+css+'</style>')
-    source = '\n'.join(paths[part].read_text() for part in ('viewport.js','scene.js','palm.js','sculpt.js','cloud.js','ornaments.js','points.js','orbit.js','app.js'))
+    source = '\n'.join(paths[part].read_text() for part in ('viewport.js','scene.js','palm.js','sculpt.js','cloud.js','ornaments.js','points.js','orbit.js','album.js','app.js'))
     for part in ["'art/'+scene+'.webp'", "'art/plates/'+scene+'.webp'", "'art/plates/'+name+'.webp'", "'art/plates/plum.webp'",
                  "'music/'+two(tracks[activeTrack][0])+'.mp3'"]:
         assert part in source
