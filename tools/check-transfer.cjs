@@ -22,7 +22,7 @@ async function run(){
     args:['--enable-unsafe-swiftshader','--use-fake-device-for-media-stream']});
   const mobile=engine==='webkit'?await webkit.launch({headless:true,executablePath:process.env.WEBKIT_EXECUTABLE||undefined}):browser;
   const rooms=new Map(),errors=[],signals=[];
-  let channels=0;
+  let channels=0,dropAnswer=false;
   try{
     // Optional fixture for test computers whose default route is a tunnel.
     // This only changes the ephemeral Chromium test profile, never the website.
@@ -35,7 +35,8 @@ async function run(){
       await p.route('**/*',route=>{
         const req=route.request(),u=new URL(req.url());
         if(u.protocol==='blob:'||u.protocol==='data:')return route.continue();
-        if(u.origin!==base.origin||u.search||req.method()!=='GET'||req.postData()||
+        if(u.origin!==base.origin||
+          (u.search&&!(u.search==='?v=14'&&/\/(?:transfer\.js|receive\.js|send\.(?:html|js|css))$/.test(u.pathname)))||req.method()!=='GET'||req.postData()||
           req.url().includes(marker)||JSON.stringify(req.headers()).includes(marker)){
           errors.push('unexpected outgoing request');return route.abort();
         }
@@ -59,6 +60,7 @@ async function run(){
             /a=candidate:| typ relay|base64|data:image|\.jpg|image\/jpeg/.test(message)){
             errors.push('invalid signaling payload');return;
           }
+          if(dropAnswer&&m.type==='ANSWER')return;
           const dest=rooms.get(m.dst);
           if(dest)dest.send(JSON.stringify({...m,src:id}));
           else socket.send(JSON.stringify({type:'EXPIRE'}));
@@ -67,11 +69,32 @@ async function run(){
       });
       await p.addInitScript(()=>{
         Object.defineProperty(navigator,'mediaDevices',{value:{getUserMedia(){throw Error('Unexpected camera request');}}});
-        window.transferred=0;window.serverUsed=false;
+        window.transferred=0;window.serverUsed=false;window.boosts=0;window.fault='';
+        // Shorten only deliberately simulated reply / connectivity timeouts.
+        const later=window.setTimeout.bind(window);
+        window.setTimeout=(fn,ms,...args)=>later(fn,window.fault==='lost'&&ms===10500||
+          window.fault==='blocked'&&ms===11500?500:ms,...args);
         const Real=window.RTCPeerConnection;
         if(Real)window.RTCPeerConnection=class extends Real{
           constructor(cfg){
-            super(cfg);if(!cfg||cfg.iceServers?.length!==0)window.serverUsed=true;
+            const servers=cfg.iceServers;
+            // Record opt-ins but never contact external STUN during local tests.
+            super({...cfg,iceServers:[]});
+            if(JSON.stringify(servers)==='[{"urls":"stun:stun.cloudflare.com:3478"}]')window.boosts++;
+            else if(!Array.isArray(servers)||servers.length)window.serverUsed=true;
+          }
+          setRemoteDescription(description){
+            if(window.fault==='blocked')return Promise.resolve();
+            return super.setRemoteDescription(description);
+          }
+          get localDescription(){
+            const d=super.localDescription;
+            if(!d||!['none','events'].includes(window.fault))return d;
+            return {type:d.type,sdp:d.sdp.replace(/^a=candidate:.*\r?\n/gm,'')};
+          }
+          addEventListener(type,listener,...rest){
+            if(type==='icecandidate'&&window.fault==='none')return;
+            return super.addEventListener(type,listener,...rest);
           }
           createDataChannel(...args){
             const ch=super.createDataChannel(...args),send=ch.send.bind(ch);
@@ -90,7 +113,7 @@ async function run(){
     };
     const car=await create(browser,{width:1280,height:720});
     const phone=await create(mobile,{width:390,height:844});
-    const pair=async()=>{
+    const pair=async(retry=false,oneSided=false)=>{
       await tap(car,'pairPhotos');await tap(car,'makeCode');await wait(car,'pairCode');
       const [px,n]=await car.evaluate(()=>{
         const c=document.getElementById('pairCode'),w=c.width;
@@ -100,14 +123,50 @@ async function run(){
       assert(code,'QR must scan');
       const link=new URL(code.data);
       assert.equal(link.origin,base.origin);assert.equal(link.pathname,base.pathname+'send.html');
-      assert(!link.search&&/^#[A-Za-z0-9_-]{43}$/.test(link.hash));
+      assert(link.search==='?v=14'&&/^#[A-Za-z0-9_-]{43}$/.test(link.hash));
       await phone.goto(link.href);await wait(phone,'connect');
       assert(!new URL(phone.url()).hash);
-      const before=channels;
-      await tap(phone,'connect');
-      await phone.waitForFunction(()=>!document.querySelector('#pick').hidden||!document.querySelector('#home').hidden,null,{timeout:34000});
+      let before=channels;
+      assert.equal(await phone.evaluate(()=>window.boosts),0);
+      assert.equal(await car.evaluate(()=>window.boosts),0);
+      if(retry){
+        const fail=async (mode,expected)=>{
+          await phone.evaluate(x=>{window.fault=x;},mode);
+          await tap(phone,'connect');
+          await phone.waitForFunction(t=>document.querySelector('#title').textContent===t,expected);
+          assert(await phone.isVisible('#connect'));
+          assert(await car.isVisible('#pairCode'));
+          assert(!await phone.isVisible('#pick'));
+          assert.equal(await phone.evaluate(()=>window.boosts),0);
+          assert.equal(await car.evaluate(()=>window.boosts),0);
+        };
+        dropAnswer=true;
+        await fail('lost','暂未收到大屏回应');dropAnswer=false;
+        assert(!await phone.isVisible('#boost'));
+        await car.evaluate(()=>{window.fault='none';});
+        await fail('none','未找到直连地址');
+        await car.evaluate(()=>{window.fault='events';});
+        await fail('blocked','已找到大屏，直连未通');
+        await shot(phone,'hotspot-retry');
+        assert.equal(channels,before+3);
+        before=channels;
+        await phone.evaluate(()=>{window.fault='events';});
+        await tap(phone,'boost');await wait(car,'allowBoost');
+        assert.equal(await phone.evaluate(()=>window.boosts),1);
+        assert.equal(await car.evaluate(()=>window.boosts),0);
+        assert(!await phone.isVisible('#pick'));
+        assert.match(await car.innerText('#pairNote'),/Cloudflare/);
+        assert.match(await phone.innerText('#privacy'),/Cloudflare/);
+        await shot(phone,'hotspot-permission');
+        await tap(car,'allowBoost');
+      }else{
+        if(oneSided)await phone.evaluate(()=>{window.fault='none';});
+        await tap(phone,'connect');
+      }
+      await phone.waitForFunction(()=>!document.querySelector('#pick').hidden||!document.querySelector('#home').hidden||!document.querySelector('#connect').hidden,null,{timeout:34000});
       if(await phone.locator('#pick').isHidden())throw Error(await phone.innerText('#hint'));
       await wait(car,'matchCode');
+      for(const p of [phone,car])assert.equal(await p.evaluate(()=>window.boosts),retry?1:0);
       assert.equal(await car.innerText('#matchCode'),await phone.innerText('#digits'));
       assert.equal(channels,before+1);
       assert.equal(await car.locator('#pairCode').isVisible(),false);
@@ -139,23 +198,39 @@ async function run(){
     assert.equal(await phone.locator('#thumbs img').count(),0);
     await tap(car,'managePhotos');assert.equal(await car.locator('.photoThumb').count(),10);
     assert(await car.locator('#pairPhotos').isHidden());await shot(car,'ten-saved');
-    await tap(car,'clearPhotos');await pair();await select(1);
+    await tap(car,'clearPhotos');await pair(true);await select(1);
     await tap(phone,'send');await wait(car,'takePhotos');await tap(car,'backAlbum');
     await wait(phone,'home');
     assert.equal(await phone.evaluate(()=>window.transferred),0);
     assert.equal(await car.locator('.photoThumb').count(),0);
     assert.equal(await phone.locator('#thumbs img').count(),0);
     await tap(car,'pairPhotos');await tap(car,'makeCode');await wait(car,'pairCode');
+    const remaining=new Set(rooms.keys());
+    await car.evaluate(()=>{
+      const now=Date.now;Date.now=()=>now()+121000;
+      document.dispatchEvent(new Event('visibilitychange'));Date.now=now;
+    });
+    await wait(car,'makeCode');assert.equal(await car.innerText('#pairTitle'),'配对已过期');
+    assert(!await car.isVisible('#pairCode'));
+    await tap(car,'backAlbum');
+    await tap(car,'pairPhotos');await tap(car,'makeCode');await wait(car,'pairCode');
+    assert(Array.from(rooms.keys()).every(key=>!remaining.has(key)));
     await car.locator('.sheetHead .close').tap();
     await tap(car,'photos');assert(await car.locator('#pairPane').isHidden());
     assert.equal(await car.locator('.photoThumb').count(),0);
+    if(simulated){
+      await car.reload();await tap(car,'photos');
+      await pair(false,true);await tap(phone,'quit');
+      await wait(car,'makeCode');
+      assert(!await car.isVisible('#pairCode'));
+    }
     for(const p of [car,phone]){
       assert(!await p.evaluate(()=>window.serverUsed));
       assert(!await p.evaluate(t=>[document.documentElement.innerHTML,JSON.stringify([sessionStorage,localStorage]),document.cookie].join('').includes(t),marker));
     }
     assert.deepEqual(errors,[]);
     assert(signals.includes('OFFER')&&signals.includes('ANSWER'));
-    console.log('PASS',engine,'real RTC, local signaling, ten images, explicit consent, rejection, cleanup, multi-route fixture:',simulated);
+    console.log('PASS',engine,'real RTC, local signaling, ten images, lost reply, empty addresses, blocked path, same QR retry, STUN consent fixture, event-only ICE, rejection, expiry, cleanup, multi-route fixture:',simulated);
   }finally{await browser.close();if(mobile!==browser)await mobile.close();}
 }
 run().catch(e=>{console.error(e.message.slice(0,360),e.stack?.split('\n').find(s=>s.includes('check-transfer.cjs'))?.split('check-transfer.cjs').pop());process.exitCode=1;});

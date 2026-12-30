@@ -20,7 +20,11 @@ p{margin:0 auto;max-width:23em;color:#e0e9f7;text-wrap:pretty}
 #actions{display:flex;gap:10px;justify-content:center;margin:24px auto 12px}
 button,a{font:inherit;min-height:50px;padding:10px 16px;cursor:pointer;touch-action:manipulation;border:1px solid transparent;background:none;color:#ffe6bd;border-radius:10px}
 #actions button{font-weight:600;flex:1;background:#ffe6bd;color:#07132d}
-#actions button:only-of-type,#actions button:first-child{max-width:320px}
+#actions button{max-width:320px}
+#boost:not([hidden]) + #connect{background:#07132d66;color:#ffe6bd;border-color:#ffe6bd88;flex:0 1 42%}
+main.retry{margin-top:clamp(12px,4vh,36px)}
+main.retry #art{height:clamp(108px,17vh,155px)}
+main.retry #actions{margin:18px auto 13px}
 #actions button.secondary{color:#ffe6bd;background:#07132d66;border:1px solid #ffe6bd88;flex:0 1 38%}
 button:active{filter:brightness(.87)}
 button:disabled{opacity:.55;cursor:wait}

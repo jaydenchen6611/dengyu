@@ -5,6 +5,7 @@ window.createPhotoReceiver=function({available,done}){
   const pane=$('pairPane'),home=$('albumHome'),start=$('pairPhotos'),make=$('makeCode');
   const title=$('pairTitle'),note=$('pairNote'),canvas=$('pairCode'),clock=$('pairTime');
   const match=$('matchCode'),take=$('takePhotos'),bar=$('pairProgress'),back=$('backAlbum');
+  const allow=$('allowBoost');
   let session=null,tick;
   function erase(){
     clearInterval(tick);clock.hidden=true;canvas.hidden=true;
@@ -17,7 +18,7 @@ window.createPhotoReceiver=function({available,done}){
   }
   function show(text,detail,code=''){
     erase();match.hidden=!code;match.textContent=code;
-    bar.hidden=make.hidden=take.hidden=true;
+    bar.hidden=make.hidden=take.hidden=allow.hidden=true;
     title.textContent=text;note.textContent=detail;
     $('sheet').scrollTop=0;
   }
@@ -35,6 +36,19 @@ window.createPhotoReceiver=function({available,done}){
     const expires=Date.now()+120000;
     const update=()=>{clock.textContent=Math.max(0,Math.ceil((expires-Date.now())/1000))+' 秒后失效 · 请勿分享';};
     canvas.hidden=clock.hidden=false;update();tick=setInterval(update,1000);
+  }
+  function status(step){
+    // Keep the same invitation until it expires or a channel actually opens.
+    const copy={
+      direct:['手机已扫码，正在直连','请保持两个页面打开，连接后再选择照片。'],
+      permission:['手机请求增强直连','点允许后，本机会向 Cloudflare 的 STUN 服务查询公网 IP 和端口。照片只在两台设备间传输。'],
+      enhanced:['正在尝试增强直连','请保持两个页面打开，核对码出现后再选图。'],
+      retry:['暂时没有连上','二维码仍有效。可在手机重试，或选择「增强直连」。'],
+      enhancedRetry:['增强直连未接通','可在手机重试，也可换用两台设备都能连接的 Wi-Fi。']
+    };
+    [title.textContent,note.textContent]=copy[step];
+    allow.hidden=step!=='permission';
+    back.textContent=allow.hidden?'取消配对':'拒绝并断开';
   }
   // Validate the JPEG's dimensions before allocating a decoder for peer input.
   async function receive(blob,task){
@@ -59,17 +73,17 @@ window.createPhotoReceiver=function({available,done}){
     const blocked=window.LanternTransfer.support();
     if(blocked)show('当前无法直传',blocked);
     else{
-      show('先让两台设备连上同一 Wi-Fi','也可以让车机连手机热点。生成二维码将连接 PeerJS 配对服务，对方可见 IP 和临时连接信息。照片只在设备间直传。');
+      show('连接同一 Wi-Fi 或手机热点','生成二维码时，PeerJS 会看到 IP 和临时连接信息。手机开热点时，若普通直连失败，可在手机选择「增强直连」。照片不经服务器。');
       make.hidden=false;make.textContent='生成二维码';
     }
     back.textContent='返回相册';(blocked?back:make).focus({preventScroll:true});
   };
   make.onclick=()=>{
     if(session||!available())return;
-    show('正在检查直连条件…','本次最多可接收 '+available()+' 张照片。');
+    show('正在连接配对服务…','本次最多可接收 '+available()+' 张照片。');
     back.textContent='取消配对';back.focus({preventScroll:true});
     session=window.LanternTransfer.begin({
-      available:available(),qr,receive,
+      available:available(),qr,receive,status,
       paired(code){
         show('手机已连接','请在手机上选择照片并点发送。',code);
         back.textContent='断开连接';
@@ -83,12 +97,15 @@ window.createPhotoReceiver=function({available,done}){
         bar.hidden=false;bar.max=total;bar.value=n;back.textContent='取消接收';
       },
       error(reason){
-        session=null;show('未能完成配对或传图',reason);
+        session=null;
+        const T=window.LanternTransfer;
+        show(reason===T.expired?'配对已过期':reason===T.service?'配对服务连接失败':'连接已结束',reason);
         make.hidden=false;make.textContent='重新配对';back.textContent='返回相册';
       },
       success(items){stop();done(items);}
     });
   };
+  allow.onclick=()=>session?.allowBoost();
   take.onclick=()=>session?.accept();
   back.onclick=()=>{stop();start.focus({preventScroll:true});};
   function controls(n,busy){start.hidden=n>=window.LanternPhotos.limit;start.disabled=busy;}

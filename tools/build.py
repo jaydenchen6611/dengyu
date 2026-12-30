@@ -10,8 +10,8 @@ from preview import BASE, ROOT, FILES, TYPES, HAND
 from site_url import current
 
 DIST = BASE / '成品'
-OFFLINE = DIST / '灯屿_扫码传图_离线预览_v13.html'
-SITE = DIST / '灯屿_扫码传图_静态部署_v13.zip'
+OFFLINE = DIST / '灯屿_扫码传图_离线预览_v14.html'
+SITE = DIST / '灯屿_扫码传图_静态部署_v14.zip'
 
 
 def build():

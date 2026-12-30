@@ -25,7 +25,8 @@ async function main(){
     await page.route('**/*',route=>{
       const r=route.request(),u=new URL(r.url());
       if(u.protocol==='blob:'||u.protocol==='data:')return route.continue();
-      if(u.origin!==base.origin||u.search||r.method()!=='GET'||r.postData()||
+      if(u.origin!==base.origin||
+          (u.search&&!(u.search==='?v=14'&&/\/(?:transfer\.js|receive\.js|send\.(?:html|js|css))$/.test(u.pathname)))||r.method()!=='GET'||r.postData()||
          [u.href,JSON.stringify(r.headers())].some(s=>s.includes(token))||
          u.pathname.startsWith('/hand/')||!(u.pathname==='/'||/^\/(?:[a-z-]+\.(?:js|html|css|svg|webmanifest)|(?:art|fonts|music)\/[\w./-]+\.(?:woff2|webp|png|mp3))$/.test(u.pathname))){
         failures.push('unexpected request');return route.abort();

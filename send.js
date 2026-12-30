@@ -11,7 +11,10 @@
   const connect=$('#connect'),pick=$('#pick'),send=$('#send'),quit=$('#quit');
   const input=$('#files'),list=$('#thumbs'),review=$('#review'),notice=$('#notice');
   const bar=$('#progress'),code=$('#codeBox'),privacy=$('#privacy');
-  let session,available=0,task,locked=false;
+  const boost=$('#boost'),T=window.LanternTransfer;
+  const validUntil=Date.now()+120000;
+  const disclosure=privacy.textContent;
+  let session,available=0,task,locked=false,retryTimer;
   const items=[];
   function title(head,detail){$('#title').textContent=head;$('#hint').textContent=detail;}
   function clear(){
@@ -20,10 +23,10 @@
     items.length=0;list.replaceChildren();notice.textContent='';
   }
   function end(head,detail){
-    session?.close();session=null;invite='';clear();
-    for(const node of [connect,pick,send,code,review,quit,bar,privacy])node.hidden=true;
+    clearTimeout(retryTimer);session?.close();session=null;invite='';clear();
+    for(const node of [connect,boost,pick,send,code,review,quit,bar,privacy])node.hidden=true;
     $('#digits').textContent='';$('#home').hidden=false;$('#art').hidden=false;
-    $('main').classList.remove('active');title(head,detail);
+    $('main').classList.remove('active','retry');title(head,detail);
   }
   const stop=()=>end('连接已断开','如需传图，请在大屏上重新生成二维码。');
   function refresh(){
@@ -51,14 +54,45 @@
   if(!/^[\w-]{43}$/.test(invite))end('请从大屏扫码','在灯屿底部点「我的照片」，选择「手机扫码传图」，再生成二维码。');
   else if(unsupported)end('无法使用直传',unsupported);
   else connect.hidden=false;
-  connect.onclick=()=>{
+  function status(step){
+    const copy={
+      gathering:['正在检查网络…','请保持两个页面打开。'],
+      waiting:['正在联系大屏…','收到大屏回应后，会自动测试直连。'],
+      confirm:['请在大屏上确认','点「允许增强直连」，然后回到这里选照片。'],
+      direct:['已找到大屏，正在直连…','连接成功后，就可以选择照片。'],
+      enhanced:['正在尝试增强直连…','连接成功后，就可以选择照片。']
+    };
+    title(...copy[step]);
+  }
+  const expire=()=>end('请重新扫码',T.expired);
+  function retry(message,enhanced){
+    session=null;
+    if(Date.now()>=validUntil){expire();return;}
+    const direct=message===T.network||message===T.missing;
+    $('main').classList.add('retry');
+    if(direct){
+      title(message===T.missing?'未找到直连地址':enhanced?'增强直连未接通':'已找到大屏，直连未通',
+        enhanced?'请改用同一个可互访的 Wi-Fi，再点「普通重试」。也可以让两台设备都连另一部手机的热点。':
+        '如果车机连的是这台手机的热点，点下方「增强直连」，再到大屏上确认。');
+    }else title(message===T.service?'配对服务连接失败':'暂未收到大屏回应',message);
+    boost.hidden=!direct;
+    boost.textContent=enhanced?'重试增强直连':'增强直连';
+    connect.textContent=direct?'普通重试':'重试连接';connect.hidden=false;
+    privacy.textContent=direct?'增强直连会向 Cloudflare 查询公网 IP 和端口。PeerJS 用于配对，照片只在两台设备间直传。':disclosure;
+    retryTimer=setTimeout(expire,validUntil-Date.now());
+  }
+  function connectDisplay(enhanced){
     if(!invite||session)return;
-    connect.hidden=true;quit.hidden=false;
-    title('正在测试直连…','连接成功后，就可以选择照片。');
-    session=window.LanternTransfer.begin({
-      invite,
+    clearTimeout(retryTimer);
+    if(Date.now()>=validUntil){expire();return;}
+    connect.hidden=boost.hidden=true;quit.hidden=false;
+    $('main').classList.remove('retry');
+    if(!enhanced)privacy.textContent=disclosure;
+    title('正在连接配对服务…','请保持大屏和手机页面打开。');
+    session=T.begin({
+      invite,enhanced,status,
       paired(digits,room){
-        available=room;$('#digits').textContent=digits;code.hidden=false;
+        invite='';available=room;$('#digits').textContent=digits;code.hidden=false;
         $('main').classList.add('active');$('#art').hidden=true;
         privacy.textContent='手机会先缩小照片，不发送原文件和文件名。大屏确认接收后才开始传图。';
         quit.textContent='断开连接';refresh();
@@ -68,10 +102,15 @@
         bar.max=total;bar.value=n;bar.hidden=false;code.hidden=true;
       },
       success(){end('照片已送达','已在大屏打开 '+items.length+' 张照片。用完后，请在大屏的「我的照片」里清空。');},
-      error(msg){end('未能完成配对或传图',msg);}
+      error(message,canRetry){
+        if(canRetry&&invite)retry(message,enhanced);
+        else if(message===T.expired)expire();
+        else end('连接已结束',message);
+      }
     });
-    invite='';
-  };
+  }
+  connect.onclick=()=>connectDisplay(false);
+  boost.onclick=()=>connectDisplay(true);
   quit.onclick=stop;
   pick.onclick=()=>{
     if(task||locked||!session)return;

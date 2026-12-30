@@ -30,7 +30,9 @@ The page resizes and re-encodes each image locally. It does not upload or persis
 
 On a shared Wi-Fi network, select 我的照片 → 手机扫码传图 → 生成二维码. Scan within two minutes, tap 连接大屏 in the phone browser, then select and send photos. Verify the four digits on both screens and accept on the display. Ten pictures total, including local ones.
 
-Pairing is opt-in. The public PeerJS signaling service sees IP addresses, temporary IDs and session information. The invitation secret stays in the QR URL fragment and is removed on load. Never share the QR or link. Host ICE candidates are sealed using Web Crypto. Signaling closes before selection. Re-encoded pictures travel only over a direct, encrypted WebRTC data channel. There is no STUN or TURN configuration, server upload or relay fallback. Network isolation, VPNs, unavailable signaling, browsers and vehicle firmware may prevent a connection. Use HTTPS or a loopback origin. Offline HTML supports local photos only.
+If the display uses the scanning phone’s hotspot and the direct connection fails, tap 增强直连 on the phone and 允许增强直连 on the display. Retry while the original QR is still valid. Pairing, cancellation and expiry invalidate the code.
+
+Pairing is opt-in. The public PeerJS signaling service sees IP addresses, temporary IDs and session information. The invitation secret stays in the QR URL fragment and is removed on load. Never share the QR or link. ICE candidates are sealed using Web Crypto. Signaling closes before selection. Re-encoded pictures travel only over a direct, encrypted WebRTC data channel. The default uses host candidates only. Per attempt, each device contacts Cloudflare STUN (`stun.cloudflare.com:3478`) only after its own explicit opt-in to enhanced mode. The service can see that device’s public IP and port. There is no TURN, server upload or relay fallback. Network isolation, VPNs, unavailable signaling, browsers and vehicle firmware may prevent a connection. Use HTTPS or a loopback origin. Offline HTML supports local photos only.
 
 ## Optional camera controls
 
